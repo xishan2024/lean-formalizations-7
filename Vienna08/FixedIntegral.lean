@@ -36,10 +36,7 @@ def strictDomain (B : Fin 15 → Operator) : Set Coord :=
   {q | positiveDefinite (affineState B q) ∧
        positiveDefinite (partialTranspose (affineState B q))}
 
-/-- Unproved, deliberately parameterized form of the manuscript's
-    closest-state claim. The concrete basis, analytic weight, and
-    relative entropy must replace the parameters in a complete proof.
-    This is a definition of a proposition, not a theorem. -/
+/-- A predicate stating that the candidate is separable and minimizes the supplied objective over separable states. -/
 def IsClosestSeparable (D : Operator → Operator → ENNReal) (ρ candidate : Operator) : Prop :=
   isSeparable candidate ∧ ∀ S, isSeparable S → D ρ candidate ≤ D ρ S
 
