@@ -74,13 +74,93 @@ theorem closedMixedReach_iff_original {E : Type*} [Field E] [Algebra ℂ E]
     | linear _ hFG hs hc hEdge ih => exact .linear ih hFG hs hc ⟨hEdge.generator⟩
     | fixedCurve _ hFG hs hc hEdge ih => exact .fixedCurve ih hFG hs hc ⟨hEdge.generator⟩
 
+private theorem p10_weight_eq : weight = Vienna08.weight := rfl
+private theorem p10_coeff_eq {n : ℕ} :
+    @adjugateCoefficient n = @Vienna08.adjugateCoefficient n := rfl
+private theorem p10_force_eq : entropyForce = Vienna08.entropyForce := rfl
+private theorem p10_gradient_eq : tiltedGradient = Vienna08.tiltedGradient := rfl
+private theorem p10_hessian_eq : hessianMatrix = Vienna08.hessianMatrix := rfl
+private theorem p10_entropyHessian_eq : entropyHessianMatrix = Vienna08.entropyHessianMatrix := rfl
+private theorem apply3_bridge {α β γ δ : Type*} {f g : α → β → γ → δ}
+    (hf : f = g) {x x' : α} {y y' : β} {z z' : γ}
+    (hx : x = x') (hy : y = y') (hz : z = z') :
+    f x y z = g x' y' z' := by
+  cases hf
+  cases hx
+  cases hy
+  cases hz
+  rfl
+
+private theorem p10_manuscriptWeight_eq : manuscriptWeight = Vienna08.manuscriptWeight :=
+  funext fun ρ => funext fun q =>
+    apply3_bridge p10_weight_eq (congrFun (congrFun p10_force_eq ρ) q)
+      (congrFun (congrFun (congrFun p10_gradient_eq ρ) 0) q)
+      (apply3_bridge (p10_coeff_eq (n := 15))
+        (congrFun (congrFun (congrFun p10_hessian_eq ρ) 0) q)
+        (congrFun (congrFun p10_entropyHessian_eq ρ) q)
+        (congrFun (congrFun p10_force_eq ρ) q))
+private theorem p10_pauliBasis_eq : pauliBasis = Vienna08.pauliBasis := rfl
+private theorem p10_domain_eq : strictDomain = Vienna08.strictDomain := rfl
+private theorem p10_ball_eq : initialTiltBall = Vienna08.initialTiltBall := rfl
+private theorem p10_affine_eq : affineState = Vienna08.affineState := rfl
+private theorem closest_transport
+    {B B' : Fin 15 → Operator} {dom dom' : Set Coord} {w w' : Coord → Coord}
+    {z z' : ℝ} (hB : B = B') (hd : dom = dom') (hw : w = w') (hz : z = z') :
+    affineState B (fun i => (∫ q in dom, w q i) / z) =
+      Vienna08.affineState B' (fun i => (∫ q in dom', w' q i) / z') := by
+  cases hB
+  cases hd
+  cases hw
+  cases hz
+  exact congrFun (congrFun p10_affine_eq _) _
+
+private theorem p10_closest_eq : manuscriptClosestSeparable = Vienna08.manuscriptClosestSeparable :=
+  funext fun ρ =>
+    closest_transport p10_pauliBasis_eq
+      ((congrFun p10_domain_eq _).trans (congrArg Vienna08.strictDomain p10_pauliBasis_eq))
+      (congrFun p10_manuscriptWeight_eq ρ)
+      (congrArg (fun s : Set Coord => ((volume : Measure Coord) s).toReal) p10_ball_eq)
+
+private theorem p10_separable_eq : isSeparable = Vienna08.isSeparable := rfl
+private theorem p10_crossEntropy_eq : operatorCrossEntropy = Vienna08.operatorCrossEntropy := rfl
+private theorem p10_entropy_eq : manuscriptRelativeEntropy = Vienna08.manuscriptRelativeEntropy := by
+  funext ρ A
+  simp only [manuscriptRelativeEntropy, Vienna08.manuscriptRelativeEntropy, p10_crossEntropy_eq]
+private theorem p10_entanglement_eq :
+    manuscriptRelativeEntropyOfEntanglement = Vienna08.manuscriptRelativeEntropyOfEntanglement := by
+  funext ρ
+  simp only [manuscriptRelativeEntropyOfEntanglement, Vienna08.manuscriptRelativeEntropyOfEntanglement,
+    p10_entropy_eq, p10_separable_eq]
+
+private theorem fixed_result_transport
+    {w w' : Operator → Coord → Coord} {dom dom' : Set Coord}
+    {S S' : Operator → Prop} {C C' : Operator → Operator}
+    {F F' R R' : Operator → Operator → EReal} {Ent Ent' : Operator → EReal}
+    (hw : w = w') (hd : dom = dom') (hs : S = S') (hc : C = C')
+    (hf : F = F') (he : Ent = Ent') (hr : R = R') (ρ : Operator)
+    (h : (∀ i : Fin 15, IntegrableOn (fun q => w' ρ q i) dom') ∧ S' (C' ρ) ∧
+      IsMinOn (F' ρ) {A : Operator | S' A} (C' ρ) ∧ Ent' ρ = R' ρ (C' ρ)) :
+    (∀ i : Fin 15, IntegrableOn (fun q => w ρ q i) dom) ∧ S (C ρ) ∧
+      IsMinOn (F ρ) {A : Operator | S A} (C ρ) ∧ Ent ρ = R ρ (C ρ) := by
+  cases hw
+  cases hd
+  cases hs
+  cases hc
+  cases hf
+  cases he
+  cases hr
+  exact h
+
 theorem _root_.Vienna08.Palomar.fixed_integral {ρ : Operator} (hρ : ρ.PosSemidef) (htr : ρ.trace = 1) :
     (∀ i : Fin 15, IntegrableOn (fun q => manuscriptWeight ρ q i) (strictDomain pauliBasis)) ∧
     isSeparable (manuscriptClosestSeparable ρ) ∧
     IsMinOn (operatorCrossEntropy ρ) {A : Operator | isSeparable A} (manuscriptClosestSeparable ρ) ∧
     manuscriptRelativeEntropyOfEntanglement ρ =
       manuscriptRelativeEntropy ρ (manuscriptClosestSeparable ρ) := by
-  exact Vienna08.manuscriptTheoremOne hρ htr
+  exact fixed_result_transport p10_manuscriptWeight_eq
+    ((congrFun p10_domain_eq _).trans (congrArg Vienna08.strictDomain p10_pauliBasis_eq))
+    p10_separable_eq p10_closest_eq p10_crossEntropy_eq p10_entanglement_eq p10_entropy_eq
+    ρ (Vienna08.manuscriptTheoremOne hρ htr)
 
 noncomputable def comparisonEntropy (u : ℝ) : ℝ :=
   (manuscriptRelativeEntropyOfEntanglement (simpleSpectrumFamily u)).toReal

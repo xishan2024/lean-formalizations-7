@@ -358,11 +358,11 @@ namespace Vienna08Statement
 noncomputable def affinePencil {n : ℕ} (H J : Matrix (Fin n) (Fin n) ℝ) :
     Matrix (Fin n) (Fin n) ℝ[X] :=
   (X : ℝ[X]) • J.map C + H.map C
-noncomputable def adjugateMotion (H J : Matrix (Fin 15) (Fin 15) ℝ)
-    (a : Coord) (i : Fin 15) : ℝ[X] :=
+noncomputable def adjugateMotion {n : ℕ} (H J : Matrix (Fin n) (Fin n) ℝ)
+    (a : Fin n → ℝ) (i : Fin n) : ℝ[X] :=
   ∑ j, (affinePencil H J).adjugate i j * C (a j)
-noncomputable def adjugateCoefficient (H J : Matrix (Fin 15) (Fin 15) ℝ)
-    (a : Coord) (j : Fin 15) (i : Fin 15) : ℝ :=
+noncomputable def adjugateCoefficient {n : ℕ}
+    (H J : Matrix (Fin n) (Fin n) ℝ) (a : Fin n → ℝ) (j i : Fin n) : ℝ :=
   (adjugateMotion H J a i).coeff j.val
 end Vienna08Statement
 end
