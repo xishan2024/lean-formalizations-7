@@ -147,7 +147,7 @@ public import Mathlib.Topology.WithTopology
 section
 open scoped BigOperators
 open ComplexConjugate
-namespace Vienna08
+namespace Vienna08Statement
 abbrev Qubit := Fin 2
 abbrev Basis := Qubit × Qubit
 abbrev Operator := Matrix Basis Basis ℂ
@@ -170,39 +170,39 @@ def isSeparable (A : Operator) : Prop :=
     (∀ t, 0 ≤ weight t) ∧ (∑ t, weight t) = 1 ∧
     (∀ t, unitVector (a t) ∧ unitVector (b t)) ∧
     ∀ i j, A i j = ∑ t, (weight t : ℂ) * productProjector (a t) (b t) i j
-end Vienna08
+end Vienna08Statement
 end
 
 /- Statement support from Vienna08.MatrixResolvent. -/
 section
 open scoped ComplexOrder
-namespace Vienna08
+namespace Vienna08Statement
 /-- The straight-line segment from the identity to the matrix being logged. -/
 noncomputable def logSegment (A : Operator) (u : ℝ) : Operator :=
   (1 - u) • (1 : Operator) + u • A
 /-- Entrywise resolvent representation of the matrix logarithm. -/
 noncomputable def resolventLog (A : Operator) : Operator :=
   fun i j => ∫ u in (0 : ℝ)..1, ((A - 1) * (logSegment A u)⁻¹) i j
-end Vienna08
+end Vienna08Statement
 end
 
 /- Statement support from Vienna08.TraceLogGradient. -/
 section
 open scoped BigOperators ComplexOrder
 open Matrix
-namespace Vienna08
+namespace Vienna08Statement
 /-- The matrix of directional derivatives of the resolvent logarithm. -/
 noncomputable def dLog (A V : Operator) : Operator :=
   fun i j => ∫ u in (0 : ℝ)..1, ((logSegment A u)⁻¹ * V * (logSegment A u)⁻¹) i j
 noncomputable def traceLog (ρ A : Operator) : ℝ :=
   (Matrix.trace (ρ * resolventLog A)).re
-end Vienna08
+end Vienna08Statement
 end
 
 /- Statement support from Vienna08.FixedIntegral. -/
 section
 open scoped BigOperators
-namespace Vienna08
+namespace Vienna08Statement
 abbrev Coord := Fin 15 → ℝ
 def dot (a b : Coord) : ℝ := ∑ i, a i * b i
 noncomputable def discriminant (a b : Coord) : ℝ :=
@@ -222,13 +222,13 @@ noncomputable def affineState (B : Fin 15 → Operator) (q : Coord) : Operator :
 def strictDomain (B : Fin 15 → Operator) : Set Coord :=
   {q | positiveDefinite (affineState B q) ∧
        positiveDefinite (partialTranspose (affineState B q))}
-end Vienna08
+end Vienna08Statement
 end
 
 /- Statement support from Vienna08.PauliChart. -/
 section
 open scoped BigOperators
-namespace Vienna08
+namespace Vienna08Statement
 def pauliQubit (p : Fin 4) (i j : Qubit) : ℂ :=
   if p = 0 then (if i = j then 1 else 0)
   else if p = 1 then (if i = j then 0 else 1)
@@ -238,54 +238,54 @@ def pauliQubit (p : Fin 4) (i j : Qubit) : ℂ :=
 def pauliProduct (p r : Fin 4) : Operator :=
   fun i j => pauliQubit p i.1 j.1 * pauliQubit r i.2 j.2
 def pauliFirst (k : Fin 15) : Fin 4 :=
-  ⟨(k.val + 1) / 4, by omega⟩
+  ⟨(k.val + 1) / 4, Nat.div_lt_of_lt_mul (Nat.succ_lt_succ k.isLt)⟩
 def pauliSecond (k : Fin 15) : Fin 4 :=
   ⟨(k.val + 1) % 4, Nat.mod_lt _ (by decide)⟩
 noncomputable def pauliBasis (k : Fin 15) : Operator :=
   fun i j => ((1 / 2 : ℝ) : ℂ) * pauliProduct (pauliFirst k) (pauliSecond k) i j
 noncomputable def coordinateReadout (A : Operator) (k : Fin 15) : ℂ :=
   ∑ i : Basis, ∑ j : Basis, A i j * pauliBasis k j i
-end Vienna08
+end Vienna08Statement
 end
 
 /- Statement support from Vienna08.EntropyLowerSemicontinuity. -/
 section
 open Matrix Set Filter
 open scoped BigOperators ComplexOrder MatrixOrder Matrix.Norms.L2Operator Topology
-namespace Vienna08
+namespace Vienna08Statement
 noncomputable def clippedLog (n : ℕ) (x : ℝ) : ℝ :=
   Real.log (max (1 / ((n : ℝ) + 1)) x)
 noncomputable def clippedEntropyObjective (ρ : Operator) (n : ℕ) (q : Coord) : ℝ :=
   -(ρ * cfc (clippedLog n) (affineState pauliBasis q)).trace.re
 noncomputable def extendedEntropyObjective (ρ : Operator) (q : Coord) : EReal :=
   ⨆ n : ℕ, (clippedEntropyObjective ρ n q : EReal)
-end Vienna08
+end Vienna08Statement
 end
 
 /- Statement support from Vienna08.EntropyStationarity. -/
 section
 open Set Filter Matrix
 open scoped BigOperators Topology ComplexOrder
-namespace Vienna08
+namespace Vienna08Statement
 noncomputable def chartDirection (B : Fin 15 → Operator) (v : Coord) : Operator :=
   fun i j => ∑ k, (v k : ℂ) * B k i j
-end Vienna08
+end Vienna08Statement
 end
 
 /- Statement support from Vienna08.PauliCompleteness. -/
 section
 open scoped BigOperators
-namespace Vienna08
+namespace Vienna08Statement
 noncomputable def pauliCoordinates (A : Operator) : Coord :=
   fun k => (coordinateReadout A k).re
-end Vienna08
+end Vienna08Statement
 end
 
 /- Statement support from Vienna08.TiltedStationaryPoint. -/
 section
 open Matrix Set
 open scoped BigOperators ComplexOrder Topology
-namespace Vienna08
+namespace Vienna08Statement
 noncomputable def tiltedDirectional (ρ : Operator) (t : ℝ) (q v : Coord) : ℝ :=
   let A := affineState pauliBasis q
   let V := chartDirection pauliBasis v;
@@ -293,26 +293,26 @@ noncomputable def tiltedDirectional (ρ : Operator) (t : ℝ) (q v : Coord) : �
     t * (ρ * dLog A V).trace.re
 noncomputable def tiltedGradient (ρ : Operator) (t : ℝ) (q : Coord) : Coord :=
   fun i => tiltedDirectional ρ t q (Pi.single i 1)
-end Vienna08
+end Vienna08Statement
 end
 
 /- Statement support from Vienna08.EntropyHessianMixed. -/
 section
 open scoped ComplexOrder Matrix.Norms.Operator Topology
 open Matrix Set Filter MeasureTheory
-namespace Vienna08
+namespace Vienna08Statement
 noncomputable def dLogMixedMatrix (A V W : Operator) : Operator :=
   fun i j => ∫ u in (0 : ℝ)..1,
     let R := (logSegment A u)⁻¹
     ((-u) • (R * W * R * V * R + R * V * R * W * R) : Operator) i j
-end Vienna08
+end Vienna08Statement
 end
 
 /- Statement support from Vienna08.TiltedDirectionalHessian. -/
 section
 open Matrix Set Filter
 open scoped BigOperators ComplexOrder Topology
-namespace Vienna08
+namespace Vienna08Statement
 noncomputable def tiltedSecondDirectional (ρ : Operator) (t : ℝ) (q v w : Coord) : ℝ :=
   let A := affineState pauliBasis q
   let V := chartDirection pauliBasis v
@@ -320,14 +320,14 @@ noncomputable def tiltedSecondDirectional (ρ : Operator) (t : ℝ) (q v w : Coo
   -(dLogMixedMatrix A V W).trace.re -
     (dLogMixedMatrix (partialTranspose A) (partialTranspose V) (partialTranspose W)).trace.re -
     t * (ρ * dLogMixedMatrix A V W).trace.re
-end Vienna08
+end Vienna08Statement
 end
 
 /- Statement support from Vienna08.TiltedParameter. -/
 section
 open Matrix
 open scoped BigOperators ComplexOrder
-namespace Vienna08
+namespace Vienna08Statement
 noncomputable def entropyForce (ρ : Operator) (q : Coord) : Coord :=
   fun i => (ρ * dLog (affineState pauliBasis q) (chartDirection pauliBasis (Pi.single i 1))).trace.re
 noncomputable def hessianMatrix (ρ : Operator) (t : ℝ) (q : Coord) :
@@ -339,22 +339,22 @@ noncomputable def entropyHessianMatrix (ρ : Operator) (q : Coord) :
     -(ρ * dLogMixedMatrix (affineState pauliBasis q)
       (chartDirection pauliBasis (Pi.single i 1))
       (chartDirection pauliBasis (Pi.single j 1))).trace.re
-end Vienna08
+end Vienna08Statement
 end
 
 /- Statement support from Vienna08.InitialSignIntegral. -/
 section
 open MeasureTheory Set
-namespace Vienna08
+namespace Vienna08Statement
 def initialTiltBall : Set Coord := {y | dot y y ≤ 1}
-end Vienna08
+end Vienna08Statement
 end
 
 /- Statement support from Vienna08.AdjugateCoefficients. -/
 section
 open scoped BigOperators Polynomial
 open Matrix Polynomial
-namespace Vienna08
+namespace Vienna08Statement
 noncomputable def affinePencil {n : ℕ} (H J : Matrix (Fin n) (Fin n) ℝ) :
     Matrix (Fin n) (Fin n) ℝ[X] :=
   (X : ℝ[X]) • J.map C + H.map C
@@ -364,38 +364,38 @@ noncomputable def adjugateMotion (H J : Matrix (Fin 15) (Fin 15) ℝ)
 noncomputable def adjugateCoefficient (H J : Matrix (Fin 15) (Fin 15) ℝ)
     (a : Coord) (j : Fin 15) (i : Fin 15) : ℝ :=
   (adjugateMotion H J a i).coeff j.val
-end Vienna08
+end Vienna08Statement
 end
 
 /- Statement support from Vienna08.TiltedFiber. -/
 section
 open Matrix MeasureTheory Set
 open scoped BigOperators ComplexOrder
-namespace Vienna08
+namespace Vienna08Statement
 noncomputable def manuscriptWeight (ρ : Operator) (q : Coord) : Coord :=
   let a := entropyForce ρ q
   let b := tiltedGradient ρ 0 q
   weight a b (adjugateCoefficient (hessianMatrix ρ 0 q) (entropyHessianMatrix ρ q) a)
-end Vienna08
+end Vienna08Statement
 end
 
 /- Statement support from Vienna08.SeparableMinimizer. -/
 section
 open Matrix Set
 open scoped ComplexOrder
-namespace Vienna08
+namespace Vienna08Statement
 /-- The extended cross-entropy objective, expressed in operator rather than chart coordinates.
 For density operators the omitted input entropy is independent of the candidate. -/
 noncomputable def operatorCrossEntropy (ρ A : Operator) : EReal :=
   extendedEntropyObjective ρ (pauliCoordinates A)
-end Vienna08
+end Vienna08Statement
 end
 
 /- Statement support from Vienna08.ManuscriptRelativeEntropyValue. -/
 section
 open Matrix Set
 open scoped ComplexOrder MatrixOrder
-namespace Vienna08
+namespace Vienna08Statement
 /-- Umegaki relative entropy: subtract the self cross-entropy from the
 support-aware cross-entropy. The input-dependent term is fixed in the
 separable minimization. -/
@@ -403,26 +403,26 @@ noncomputable def manuscriptRelativeEntropy (ρ A : Operator) : EReal :=
   operatorCrossEntropy ρ A - ((operatorCrossEntropy ρ ρ).toReal : EReal)
 noncomputable def manuscriptRelativeEntropyOfEntanglement (ρ : Operator) : EReal :=
   sInf ((manuscriptRelativeEntropy ρ) '' {A : Operator | isSeparable A})
-end Vienna08
+end Vienna08Statement
 end
 
 /- Statement support from Vienna08.ManuscriptTheoremOneAssembly. -/
 section
 open Matrix Set MeasureTheory
 open scoped ComplexOrder MatrixOrder
-namespace Vienna08
+namespace Vienna08Statement
 set_option maxHeartbeats 900000
 /-- Direct operator formula of manuscript equation (16). -/
 noncomputable def manuscriptClosestSeparable (ρ : Operator) : Operator :=
   affineState pauliBasis (fun i =>
     (∫ q in strictDomain pauliBasis, manuscriptWeight ρ q i) /
       ((volume : Measure Coord) initialTiltBall).toReal)
-end Vienna08
+end Vienna08Statement
 end
 
 /- Statement support from Vienna08.Expressibility. -/
 section
-namespace Vienna08
+namespace Vienna08Statement
 /-- The manuscript's rational family, written in binary-product basis order.
     The middle weights are \(p+\delta\) at 01 and \(p-\delta\) at 10. -/
 noncomputable def rho (p δ v u : ℝ) : Operator :=
@@ -439,26 +439,26 @@ noncomputable def simpleSpectrumFamily (u : ℝ) : Operator :=
   rho (1 / 4) (1 / 8) (1 / 2) u
 def SimpleParameter (u : ℝ) : Prop :=
   0 < u ∧ u < 1 / 3
-end Vienna08
+end Vienna08Statement
 end
 
 /- Statement support from Vienna08.SimpleSpectrumInputEigenvalues. -/
 section
 open Polynomial Matrix
 open scoped Matrix
-namespace Vienna08
+namespace Vienna08Statement
 noncomputable def simpleInputRadius (u : ℝ) := Real.sqrt (u^2+(1/2 : ℝ)^2)
 noncomputable def simpleInputEigenvalues (u : ℝ) (k : Fin 4) : ℝ :=
   (if k=0 then 1+simpleInputRadius u else if k=1 then 1-simpleInputRadius u
     else if k=2 then 3/8 else 1/8)/(5/2)
-end Vienna08
+end Vienna08Statement
 end
 
 /- Statement support from Vienna08.TranscendentalLogObstruction. -/
 section
 open Polynomial Differential
 open scoped RatFunc LaurentSeries
-namespace Vienna08
+namespace Vienna08Statement
 set_option maxHeartbeats 750000
 attribute [local instance 2000] Ring.toIntAlgebra
 set_option linter.style.haveILetI false
@@ -468,14 +468,14 @@ noncomputable def evalTranscendentalRatFunc (θ : E) (h : Transcendental K θ) :
   RatFunc.liftAlgHom (aeval θ)
     (nonZeroDivisors_le_comap_nonZeroDivisors_of_injective _
       (transcendental_iff_injective.mp h))
-end Vienna08
+end Vienna08Statement
 end
 
 /- Statement support from Vienna08.RealMeromorphicGerm. -/
 section
 open Filter
 open scoped Topology
-namespace Vienna08
+namespace Vienna08Statement
 def IsMeromorphicGerm (a : ℝ) (g : Germ (𝓝[≠] a) ℝ) : Prop :=
   ∃ f : ℝ → ℝ, MeromorphicAt f a ∧ (f : Germ (𝓝[≠] a) ℝ) = g
 /-- Real meromorphic functions identified on a punctured neighborhood, so
@@ -569,14 +569,14 @@ noncomputable instance (a : ℝ) : Differential (RealMeromorphicGerm a) :=
     (fun v w => by
       change meromorphicGermDeriv (v*w) = v * meromorphicGermDeriv w + w * meromorphicGermDeriv v
       exact meromorphicGermDeriv_mul v w)⟩
-end Vienna08
+end Vienna08Statement
 end
 
 /- Statement support from Vienna08.RepeatedGermTranscendence. -/
 section
 open Filter Polynomial Differential
 open scoped Topology Differential RatFunc
-namespace Vienna08
+namespace Vienna08Statement
 def realMeromorphicConst (u : ℝ) : ℝ →+* RealMeromorphicGerm u where
   toFun c := meromorphicGerm (fun _ => c) (MeromorphicAt.const c u)
   map_zero' := rfl
@@ -609,13 +609,13 @@ theorem transcendental_of_nonzero_const_deriv {K E : Type*} [Field K] [CharZero 
   rw [hz,Derivation.map_zero,hC,map_zero,zero_add] at hp
   exact (mul_ne_zero ((minpoly.irreducible hA.isIntegral).separable.aeval_derivative_ne_zero hz)
     hθ) hp.symm
-end Vienna08
+end Vienna08Statement
 end
 
 /- Statement support from Vienna08.AlgebraicDifferentialExtension. -/
 section
 open Differential Polynomial
-namespace Vienna08
+namespace Vienna08Statement
 variable {A B C : Type*} [Field A] [CharZero A] [Field B] [Field C]
 variable [Algebra A B] [Algebra A C] [Differential A]
 noncomputable def algebraicDifferentialValue (A : Type*) [Field A] [CharZero A]
@@ -684,24 +684,24 @@ noncomputable def differentialAlgebraicExtension (A B : Type*) [Field A] [CharZe
   change algebraicDifferentialValue A (x*y) = x*algebraicDifferentialValue A y+
     y*algebraicDifferentialValue A x
   exact (algebraicDifferentialValue_add_mul x y).2
-end Vienna08
+end Vienna08Statement
 end
 
 /- Statement support from Vienna08.RepeatedOptimizerNonalgebraic. -/
 section
 open Filter
 open scoped Topology Differential
-namespace Vienna08
+namespace Vienna08Statement
 def realParameterGerm (u : ℝ) : RealMeromorphicGerm u :=
   meromorphicGerm id analyticAt_id.meromorphicAt
-end Vienna08
+end Vienna08Statement
 end
 
 /- Statement support from Vienna08.OptimizerComplexConstantField. -/
 section
 open Differential Filter
 open scoped Topology
-namespace Vienna08
+namespace Vienna08Statement
 instance (u : ℝ) : CharZero (RealMeromorphicGerm u) :=
   charZero_of_injective_algebraMap (algebraMap ℝ (RealMeromorphicGerm u)).injective
 abbrev AlgebraicGermField (u : ℝ) := AlgebraicClosure (RealMeromorphicGerm u)
@@ -717,13 +717,13 @@ theorem realParameterGerm_deriv (u : ℝ) : (realParameterGerm u)′ = 1 := by
   change ((deriv (id : ℝ → ℝ) : ℝ → ℝ) : Germ (𝓝[≠] u) ℝ) = 1
   rw [show deriv (id : ℝ → ℝ) = (1 : ℝ → ℝ) by ext x; simp]
   rfl
-end Vienna08
+end Vienna08Statement
 end
 
 /- Statement support from Vienna08.ClosedLiouvillianTower. -/
 section
 open Differential
-namespace Vienna08
+namespace Vienna08Statement
 variable {K E : Type*} [Field K] [CharZero K] [Field E] [Algebra K E]
 def DerivationStable (D : Derivation ℤ E E) (G : IntermediateField K E) : Prop :=
   ∀ x ∈ G, D x ∈ G
@@ -745,27 +745,27 @@ def ClosedLiouvillianStep (D : Derivation ℤ E E) (F G : IntermediateField K E)
     (∀ w : G, IsAlgebraic (Algebra.adjoin F ({t} : Set G)) w) ∧
     ((∃ a : F, restrictFieldDerivation D G hG t = algebraMap F G a) ∨
       (∃ a : F, restrictFieldDerivation D G hG t = algebraMap F G a*t))
-end Vienna08
+end Vienna08Statement
 end
 
 /- Statement support from Vienna08.OptimizerAlgebraicAmbient. -/
 section
 open Differential Filter
 open scoped RatFunc Topology
-namespace Vienna08
+namespace Vienna08Statement
 theorem realParameterGerm_transcendental (u : ℝ) :
     Transcendental ℝ (realParameterGerm u) := by
   apply transcendental_of_nonzero_const_deriv
   · rw [realParameterGerm_deriv]; exact one_ne_zero
   · exact deriv_realMeromorphicConst u
-end Vienna08
+end Vienna08Statement
 end
 
 /- Statement support from Vienna08.OptimizerLiouvillianBase. -/
 section
 open Differential
 open scoped RatFunc
-namespace Vienna08
+namespace Vienna08Statement
 noncomputable def optimizerAmbientMap (u : ℝ) :
     RealMeromorphicGerm u →ₐ[ℝ] AlgebraicGermField u :=
   IsScalarTower.toAlgHom ℝ (RealMeromorphicGerm u) (AlgebraicGermField u)
@@ -792,26 +792,26 @@ viewed as a complex intermediate field of the actual ambient field. -/
 noncomputable def optimizerInputClosure (u : ℝ) : IntermediateField ℂ (AlgebraicGermField u) :=
   (algebraicClosure (RatFunc ℝ) (AlgebraicGermField u)).toSubfield.toIntermediateField
     (fun c => mem_algebraicClosure_iff.mpr (optimizerComplex_const_algebraic_over_rational u c))
-end Vienna08
+end Vienna08Statement
 end
 
 /- Statement support from Vienna08.DifferentialFundamentalMatrixRatio. -/
 section
 open Matrix
 open scoped Matrix BigOperators
-namespace Vienna08
+namespace Vienna08Statement
 variable {B ι : Type*} [CommRing B] [Fintype ι] [DecidableEq ι]
 /-- Pointwise absolute differentiation of a matrix. -/
 def differentialMatrix (D : Derivation ℤ B B) (M : Matrix ι ι B) :
     Matrix ι ι B := fun i j => D (M i j)
-end Vienna08
+end Vienna08Statement
 end
 
 /- Statement support from Vienna08.ClosedMixedDifferentialTower. -/
 section
 open Matrix
 open scoped TensorProduct Differential
-namespace Vienna08
+namespace Vienna08Statement
 variable {E : Type*} [Field E] [Algebra ℂ E]
 /-- A linear operation adjoins the entries of an invertible fundamental
 matrix for a finite system over the preceding field, then takes the
@@ -855,15 +855,14 @@ inductive ClosedMixedReach (D : Derivation ℤ E E) (F₀ : IntermediateField �
   | fixedCurve {F G : IntermediateField ℂ E} (prev : ClosedMixedReach D F₀ F)
       (hFG : F≤G) (stable : DerivationStable D G) (closed : IsAlgClosed G)
       (edge : ClosedFixedCurveEdge D F G) : ClosedMixedReach D F₀ G
-end Vienna08
+end Vienna08Statement
 end
 
 open Matrix Set MeasureTheory Polynomial Differential
 open scoped ComplexOrder MatrixOrder
-namespace Vienna08
-namespace Palomar
+namespace Vienna08Statement
 
-theorem fixed_integral {ρ : Operator} (hρ : ρ.PosSemidef) (htr : ρ.trace = 1) :
+theorem _root_.Vienna08.Palomar.fixed_integral {ρ : Operator} (hρ : ρ.PosSemidef) (htr : ρ.trace = 1) :
     (∀ i : Fin 15, IntegrableOn (fun q => manuscriptWeight ρ q i) (strictDomain pauliBasis)) ∧
     isSeparable (manuscriptClosestSeparable ρ) ∧
     IsMinOn (operatorCrossEntropy ρ) {A : Operator | isSeparable A} (manuscriptClosestSeparable ρ) ∧
@@ -874,7 +873,7 @@ theorem fixed_integral {ρ : Operator} (hρ : ρ.PosSemidef) (htr : ρ.trace = 1
 noncomputable def comparisonEntropy (u : ℝ) : ℝ :=
   (manuscriptRelativeEntropyOfEntanglement (simpleSpectrumFamily u)).toReal
 
-theorem non_Liouvillian_entropy
+theorem _root_.Vienna08.Palomar.non_Liouvillian_entropy
     {a b : ℝ} (hab : a<b) (hS : ∀ u ∈ Ioo a b, SimpleParameter u) :
     ∃ u ∈ Ioo a b, ∃ _hu : SimpleParameter u, ∃ ha : AnalyticAt ℝ comparisonEntropy u,
       positiveDefinite (simpleSpectrumFamily u) ∧ (simpleSpectrumFamily u).trace=1 ∧
@@ -890,5 +889,4 @@ theorem non_Liouvillian_entropy
         optimizerAmbientMap u (meromorphicGerm comparisonEntropy ha.meromorphicAt) ∉ G := by
   sorry
 
-end Palomar
-end Vienna08
+end Vienna08Statement

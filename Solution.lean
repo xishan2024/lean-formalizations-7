@@ -1,6 +1,8 @@
 module
 public import Vienna08.ManuscriptResults
 
+public import Vienna08.ComparatorStatement
+
 @[expose] public section
 open Matrix Set MeasureTheory Polynomial Differential Filter
 open scoped ComplexOrder MatrixOrder Topology
@@ -46,7 +48,33 @@ theorem comparisonEntropy_meromorphicGerm {u : ℝ} (hu : SimpleParameter u) :
   (meromorphicGerm_eq_iff _ _).2 ((comparisonEntropy_germ_eq hu).filter_mono nhdsWithin_le_nhds)
 
 
-theorem fixed_integral {ρ : Operator} (hρ : ρ.PosSemidef) (htr : ρ.trace = 1) :
+end Palomar
+end Vienna08
+
+open Matrix Set MeasureTheory Polynomial Differential
+open scoped ComplexOrder MatrixOrder
+namespace Vienna08Statement
+
+/-- The standalone statement and the proof development use the same three
+extension steps. Transfer reachability by induction on the finite tower. -/
+theorem closedMixedReach_iff_original {E : Type*} [Field E] [Algebra ℂ E]
+    {D : Derivation ℤ E E} {F G : IntermediateField ℂ E} :
+    ClosedMixedReach D F G ↔ Vienna08.ClosedMixedReach D F G := by
+  constructor
+  · intro h
+    induction h with
+    | base hs hc => exact .base hs hc
+    | elementary _ hFG hs hc hEdge ih => exact .elementary ih hFG hs hc hEdge
+    | linear _ hFG hs hc hEdge ih => exact .linear ih hFG hs hc ⟨hEdge.generator⟩
+    | fixedCurve _ hFG hs hc hEdge ih => exact .fixedCurve ih hFG hs hc ⟨hEdge.generator⟩
+  · intro h
+    induction h with
+    | base hs hc => exact .base hs hc
+    | elementary _ hFG hs hc hEdge ih => exact .elementary ih hFG hs hc hEdge
+    | linear _ hFG hs hc hEdge ih => exact .linear ih hFG hs hc ⟨hEdge.generator⟩
+    | fixedCurve _ hFG hs hc hEdge ih => exact .fixedCurve ih hFG hs hc ⟨hEdge.generator⟩
+
+theorem _root_.Vienna08.Palomar.fixed_integral {ρ : Operator} (hρ : ρ.PosSemidef) (htr : ρ.trace = 1) :
     (∀ i : Fin 15, IntegrableOn (fun q => manuscriptWeight ρ q i) (strictDomain pauliBasis)) ∧
     isSeparable (manuscriptClosestSeparable ρ) ∧
     IsMinOn (operatorCrossEntropy ρ) {A : Operator | isSeparable A} (manuscriptClosestSeparable ρ) ∧
@@ -54,7 +82,10 @@ theorem fixed_integral {ρ : Operator} (hρ : ρ.PosSemidef) (htr : ρ.trace = 1
       manuscriptRelativeEntropy ρ (manuscriptClosestSeparable ρ) := by
   exact Vienna08.manuscriptTheoremOne hρ htr
 
-theorem non_Liouvillian_entropy
+noncomputable def comparisonEntropy (u : ℝ) : ℝ :=
+  (manuscriptRelativeEntropyOfEntanglement (simpleSpectrumFamily u)).toReal
+
+theorem _root_.Vienna08.Palomar.non_Liouvillian_entropy
     {a b : ℝ} (hab : a<b) (hS : ∀ u ∈ Ioo a b, SimpleParameter u) :
     ∃ u ∈ Ioo a b, ∃ _hu : SimpleParameter u, ∃ ha : AnalyticAt ℝ comparisonEntropy u,
       positiveDefinite (simpleSpectrumFamily u) ∧ (simpleSpectrumFamily u).trace=1 ∧
@@ -69,15 +100,21 @@ theorem non_Liouvillian_entropy
         ClosedMixedReach Differential.deriv (optimizerInputClosure u) G →
         optimizerAmbientMap u (meromorphicGerm comparisonEntropy ha.meromorphicAt) ∉ G := by
   obtain ⟨u, huI, hu, hpd, htr, hanti, hpos, hpoly, ⟨A, hA, hmin, hvalue⟩, hG⟩ :=
-    manuscriptTheoremTwo_with_simpleSpectrum_and_minimum hab hS
-  refine ⟨u, huI, hu, comparisonEntropy_analyticAt hu, hpd, htr, hanti, hpos, hpoly,
-    ⟨A, hA, hmin, (comparisonEntropy_eq hu).trans hvalue⟩, ?_⟩
-  intro G hreach
-  rw [comparisonEntropy_meromorphicGerm hu]
-  exact hG G hreach
+    Vienna08.manuscriptTheoremTwo_with_simpleSpectrum_and_minimum hab hS
+  have hEq : comparisonEntropy = Vienna08.Palomar.comparisonEntropy := by rfl
+  have ha : AnalyticAt ℝ comparisonEntropy u := hEq ▸ Vienna08.Palomar.comparisonEntropy_analyticAt hu
+  refine ⟨u, huI, hu, ha, hpd, htr, hanti, hpos, hpoly, ⟨A, hA, hmin, ?_⟩, ?_⟩
+  · exact (congrFun hEq u).trans ((Vienna08.Palomar.comparisonEntropy_eq hu).trans hvalue)
+  · intro G hreach
+    have heq : (optimizerAmbientMap u (meromorphicGerm comparisonEntropy ha.meromorphicAt)) =
+        Vienna08.optimizerAmbientMap u (Vienna08.meromorphicGerm Vienna08.Palomar.comparisonEntropy
+          (Vienna08.Palomar.comparisonEntropy_analyticAt hu).meromorphicAt) := by
+      apply congrArg (fun z => Vienna08.optimizerAmbientMap u z)
+      exact (Vienna08.meromorphicGerm_eq_iff ha.meromorphicAt (Vienna08.Palomar.comparisonEntropy_analyticAt hu).meromorphicAt).2 (Filter.EventuallyEq.of_eq hEq)
+    rw [heq, Vienna08.Palomar.comparisonEntropy_meromorphicGerm hu]
+    exact hG G (closedMixedReach_iff_original.mp hreach)
 
-end Palomar
-end Vienna08
+end Vienna08Statement
 
 #print axioms Vienna08.Palomar.fixed_integral
 #print axioms Vienna08.Palomar.non_Liouvillian_entropy
