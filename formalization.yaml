@@ -3,7 +3,7 @@ project:
   name: "Relative Entropy of Entanglement for Two Qubits"
   description: >-
     For every two-qubit density operator, an absolutely convergent integral over a fixed bounded 15-dimensional region gives a closest separable state and hence the relative entropy of entanglement.
-    For an explicit full-rank family with simple spectrum, on every nonempty open subinterval of the parameter range the entanglement value admits no expression in the specified finite mixed towers.
+    For an explicit full-rank two-qubit family with simple spectrum, every nonempty open subinterval of `0 < u < 1/3` contains a point at which the germ of the relative entropy of entanglement lies outside every finite tower of the specified algebraic and Liouvillian operations, finite linear differential systems, and inverses of integrals on fixed algebraic curves.
   authors: ["Yu-Xuan Zhang"]
   license: MIT
   responsible_maintainers: ["Yu-Xuan Zhang"]
