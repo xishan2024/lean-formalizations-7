@@ -1,0 +1,49 @@
+version: "v0.4"
+project:
+  name: "Relative Entropy of Entanglement for Two Qubits"
+  description: >-
+    For every two-qubit density operator, an absolutely convergent integral over a fixed bounded 15-dimensional region gives a closest separable state and hence the relative entropy of entanglement.
+    For an explicit full-rank family with simple spectrum, on every nonempty open subinterval of the parameter range the entanglement value admits no expression in the specified finite mixed towers.
+  authors: ["Yu-Xuan Zhang"]
+  license: MIT
+  responsible_maintainers: ["Yu-Xuan Zhang"]
+classification:
+  arxiv: ["quant-ph"]
+  msc2020: ["81P40", "81P45"]
+sources:
+  - title: "Relative Entropy of Entanglement for Two Qubits"
+    authors: ["Yu-Xuan Zhang"]
+    id: "10.5281/zenodo.25191853"
+    type: technical-note
+    location: "https://doi.org/10.5281/zenodo.25191853"
+    relationship: formalizes
+    note: The statements are compared with version v2.
+  - title: "Three-copy nondistillability of the qutrit Werner state: Lean 4 formalization"
+    authors: ["David Turturean"]
+    type: software
+    location: "https://github.com/physical-superintelligence/oqp-batch-2026/tree/e5dd29ca987a15c883f3a19a97372acf155b617c/oqp02-three-copy-werner/lean"
+    license: Apache-2.0
+    relationship: other
+    note: The two-qubit PPT sufficiency lemma reuses Lean code from this project. The vendored code keeps its own Apache-2.0 license and notice.
+status:
+  scope: Comparator checks the fixed-integral reconstruction and the obstruction for the simple-spectrum family.
+  axioms: ["propext", "Quot.sound", "Classical.choice"]
+automation:
+  methods:
+    - method: agent
+      framework: ChatGPT
+      tool_setup: The formalization used Lean and Mathlib. AI’s role was to help translate the source material into Lean. The maintainer personally checked the resulting code.
+      prompting_notes: Mathematical scope and source interpretation were guided by the maintainer.
+review:
+  status: maintainer-reviewed
+  notes: The maintainer reviewed the resulting Lean code.
+alignment:
+  namespace: Vienna08
+  statements:
+    - source: Theorem 1 and Eq. (16)
+      lean: Vienna08.Palomar.fixed_integral
+      module: Solution
+    - source: The simple-spectrum obstruction
+      lean: Vienna08.Palomar.non_Liouvillian_entropy
+      module: Solution
+acknowledgements: Lean and Mathlib contributors.
